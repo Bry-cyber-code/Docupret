@@ -12,7 +12,8 @@ import glob, os, re, colorsys
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Zones qui représentent un document papier : on n'y touche pas
-EXEMPT = '#support,.va-echelle,#mini-doc,.vign,.vignette,.loupe-support,.vitrine-doc,#toile-fond,#papier,body:has(#toile-fond) .modele'
+# .html2pdf__container : copie du document photographiée pour le PDF ; #impression : feuille envoyée à l'imprimante
+EXEMPT = '#support,.va-echelle,#mini-doc,.vign,.vignette,.loupe-support,.vitrine-doc,#toile-fond,#papier,body:has(#toile-fond) .modele,.html2pdf__container,#impression,.feuille-claire'
 PAS_DANS = f':not(:is({EXEMPT}),:is({EXEMPT}) *)'
 SCRIPT = ("<script>try{if(/[?&]clair\\b/.test(location.search))localStorage.setItem('docupret_theme','clair');"
           "if(localStorage.getItem('docupret_theme')==='sombre'&&window.self===window.top)document.documentElement.classList.add('sombre')}catch(e){}</script>\n")
