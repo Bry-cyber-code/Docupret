@@ -340,6 +340,49 @@
   .p-pied{position:absolute;left:56px;right:56px;bottom:30px;text-align:center;font-size:9.5px;color:#999;border-top:1px solid #ECEEF2;padding-top:8px}
   .p-paye{position:absolute;top:190px;right:64px;transform:rotate(-12deg);border:3px solid #2FA36B;color:#2FA36B;font-size:26px;font-weight:700;padding:4px 16px;border-radius:6px;letter-spacing:3px}
 
+  /* Feuille adaptable : niveaux de resserrage (c1 léger → c4 très serré), pour tous les modèles */
+  .page.c1{padding-top:40px}
+  .page.m-metier.c1{padding-top:106px;padding-bottom:104px}
+  .c1 .p-logo{max-height:66px;margin-bottom:8px}
+  .c1 .p-titre .p-h1{margin-bottom:6px}
+  .c1 .p-client,.c1.m-moderne .p-client,.c1.m-minimal .p-client{margin-top:18px;margin-bottom:14px}
+  .c1 .p-client{padding-top:10px;padding-bottom:10px}
+  .c1 .p-phrase{margin-bottom:12px}
+  .c1 .p-table th{padding-top:7px;padding-bottom:7px}
+  .c1 .p-table td{padding-top:6px;padding-bottom:6px}
+  .c1 .p-bas{margin-top:14px}
+  .c1 .p-signature{margin-top:16px;min-height:82px}
+  .c1 .p-mentions{margin-top:14px}
+  .c1.m-moderne .p-entete{margin-top:-40px;padding-top:28px;padding-bottom:22px}
+
+  .page.c2,.page.c3,.page.c4{padding-top:28px;padding-bottom:72px;line-height:1.32}
+  .page.m-metier.c2,.page.m-metier.c3,.page.m-metier.c4{padding-top:100px;padding-bottom:92px}
+  .c2 .p-logo,.c3 .p-logo,.c4 .p-logo{max-height:54px;margin-bottom:6px}
+  .c2 .p-emetteur b,.c3 .p-emetteur b,.c4 .p-emetteur b{font-size:14px}
+  .c2 .p-titre .p-h1,.c3 .p-titre .p-h1,.c4 .p-titre .p-h1{font-size:25px;margin-bottom:4px}
+  .c2 .p-client,.c3 .p-client,.c4 .p-client{margin-top:10px!important;margin-bottom:10px!important;padding-top:8px;padding-bottom:8px}
+  .c2 .p-phrase,.c3 .p-phrase,.c4 .p-phrase{margin-bottom:8px}
+  .c2 .p-table th,.c3 .p-table th,.c4 .p-table th{padding-top:6px;padding-bottom:6px}
+  .c2 .p-table td{padding-top:4px;padding-bottom:4px}
+  .c2 .p-bas,.c3 .p-bas,.c4 .p-bas{margin-top:10px}
+  .c2 .p-totaux td,.c3 .p-totaux td,.c4 .p-totaux td{padding-top:4px;padding-bottom:4px}
+  .c2 .p-totaux .fin td,.c3 .p-totaux .fin td,.c4 .p-totaux .fin td{padding-top:7px;padding-bottom:7px}
+  .c2 .p-signature,.c3 .p-signature,.c4 .p-signature{margin-top:10px;min-height:66px;padding:8px 10px}
+  .c2 .p-mentions,.c3 .p-mentions,.c4 .p-mentions{margin-top:10px}
+  .c2 .p-pied,.c3 .p-pied,.c4 .p-pied{bottom:22px}
+  .c2.m-metier .p-pied,.c3.m-metier .p-pied,.c4.m-metier .p-pied{bottom:36px}
+  .c2.m-moderne .p-entete,.c3.m-moderne .p-entete,.c4.m-moderne .p-entete{margin-top:-28px;padding-top:20px;padding-bottom:16px}
+  .c2 .p-paye,.c3 .p-paye,.c4 .p-paye{top:150px}
+
+  .page.c3{font-size:11.5px;line-height:1.26}
+  .c3 .p-table td{padding-top:3px;padding-bottom:3px}
+  .c3 .p-table th,.c4 .p-table th{font-size:10px}
+  .c3 .p-signature,.c4 .p-signature{min-height:56px}
+  .page.c4{font-size:10.5px;line-height:1.2}
+  .c4 .p-table td{padding-top:2px;padding-bottom:2px}
+  .c4 .p-paiement{font-size:10.5px}
+  .c4 .p-mentions{font-size:9px}
+
   /* Modèle Moderne */
   .m-moderne .p-entete{margin:-56px -56px 0;padding:40px 56px 30px;background:var(--c);color:var(--c-texte)}
   .m-moderne .p-titre .p-h1,.m-moderne .p-meta,.m-moderne .p-meta b{color:var(--c-texte)}
@@ -1628,6 +1671,7 @@ window.DOCU_AFFICHAGE = (function(){
     let k;
     try{
       k = feuille() ? remplirEdition($('page')) : remplirPage($('page'));
+      if (!feuille()) compacter($('page'));
       if (f) restaurerCurseur(f);
     } finally { redessin = false; }
     if (feuille()) majOutils();
@@ -1948,12 +1992,40 @@ window.DOCU_AFFICHAGE = (function(){
   // sur la page suivante tout bloc (ligne du tableau, totaux, signature, mentions…) qui serait coupé en deux,
   // on répète l'en-tête du tableau, et chaque page reçoit son bas de page avec « Page 1/2 ».
   // même calcul que html2pdf (image à l'échelle 2, hauteur de page arrondie au pixel)
-  const HAUT_PAGE = Math.floor(794 * 2 * 297 / 210) / 2, MARGE_HAUT = 56, MARGE_BAS = 96;
+  const HAUT_PAGE = Math.floor(794 * 2 * 297 / 210) / 2, MARGE_HAUT = 56;
+  // Position verticale dans la page, sans tenir compte du zoom de l'aperçu
+  function posY(el, page){ let y = 0; while (el && el !== page){ y += el.offsetTop; el = el.offsetParent; } return y; }
+  const dansLeFlux = el => { const st = getComputedStyle(el); return st.position !== 'absolute' && st.display !== 'none'; };
+  const basContenu = page => Math.max(0, ...[...page.children].filter(dansLeFlux).map(el => posY(el, page) + el.offsetHeight));
+  // Place gardée en bas de page pour le pied de page et le décor (moins quelques pixels de marge)
+  const reserveBas = page => Math.max(60, (parseFloat(getComputedStyle(page).paddingBottom) || 90) - 6);
+
+  // Feuille adaptable : quand le document est trop rempli, la page se resserre par étapes
+  // (marges, espaces entre les blocs, case client et signature plus haut, lignes plus serrées,
+  // puis texte un peu plus petit). On ne passe à une 2e page que si même la version la plus serrée déborde.
+  const NIVEAUX = ['c1', 'c2', 'c3', 'c4'];
+  function compacter(page){
+    page.classList.remove(...NIVEAUX);
+    page.querySelectorAll('.pg-ajout').forEach(e => e.remove());
+    page.style.height = '';
+    const tient = () => basContenu(page) + reserveBas(page) <= HAUT_PAGE + 1;
+    if (tient()) return 0;
+    for (let i = 0; i < NIVEAUX.length; i++){
+      page.classList.remove(...NIVEAUX); page.classList.add(NIVEAUX[i]);
+      if (tient()) return i + 1;
+    }
+    // Vraiment trop long : 2 pages ou plus, avec une mise en page juste un peu resserrée (bien lisible)
+    page.classList.remove(...NIVEAUX); page.classList.add('c1');
+    return -1;
+  }
+  // À appeler quand la page est dans le document (même cachée hors de l'écran), à sa largeur réelle
+  function miseEnPage(page){ compacter(page); return paginer(page); }
+  window.docuMiseEnPage = miseEnPage;
   function paginer(page){
     page.querySelectorAll('.pg-ajout').forEach(e => e.remove());
     page.style.height = '';
-    const haut = el => el.getBoundingClientRect().top - page.getBoundingClientRect().top;
-    if (page.scrollHeight <= HAUT_PAGE - 1) return 1;
+    const haut = el => posY(el, page), MARGE_BAS = reserveBas(page);
+    if (basContenu(page) + MARGE_BAS <= HAUT_PAGE + 1) return 1;
     // Blocs à ne pas couper, dans l'ordre de la page
     const blocs = [];
     [...page.children].forEach(el => {
@@ -1965,7 +2037,7 @@ window.DOCU_AFFICHAGE = (function(){
     });
     const entete = page.querySelector('.p-table thead tr');
     for (const el of blocs){
-      const t = haut(el), h = el.getBoundingClientRect().height;
+      const t = haut(el), h = el.offsetHeight;
       const n = Math.floor(t / HAUT_PAGE), limite = (n + 1) * HAUT_PAGE - MARGE_BAS;
       if (t + h <= limite || h > HAUT_PAGE - MARGE_HAUT - MARGE_BAS) continue;   // tient sur la page (ou trop grand pour toute page)
       const vise = (n + 1) * HAUT_PAGE + MARGE_HAUT;
@@ -1984,7 +2056,7 @@ window.DOCU_AFFICHAGE = (function(){
         vide.style.height = Math.max(0, vise - haut(el)) + 'px';
       }
     }
-    const fin = Math.max(...blocs.map(el => haut(el) + el.getBoundingClientRect().height));
+    const fin = Math.max(...blocs.map(el => haut(el) + el.offsetHeight));
     const nb = Math.max(1, Math.ceil((fin + MARGE_BAS - 20) / HAUT_PAGE));
     if (nb < 2) return 1;
     page.style.minHeight = '0';
@@ -2018,7 +2090,7 @@ window.DOCU_AFFICHAGE = (function(){
     hote.appendChild(copie); document.body.appendChild(hote);
     const sx = window.scrollX, sy = window.scrollY; window.scrollTo(0, 0);
     try{
-      const pages = paginer(copie);
+      const pages = miseEnPage(copie);
       const unePage = pages === 1 && copie.scrollHeight <= 1122, texte = (copie.innerText || '').replace(/[ \t]+/g, ' ').replace(/\n{2,}/g, '\n').trim();
       const travail = html2pdf().set(Object.assign({}, opts, {html2canvas: Object.assign({scale: 2, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0, x: 0, y: 0, windowWidth: 794, width: 794}, opts.html2canvas || {})})).from(copie)
         .toPdf().get('pdf').then(pdf => {
@@ -3109,7 +3181,7 @@ window.DOCU_AFFICHAGE = (function(){
     const p = window.docuPagePropre();
     const hote = document.createElement('div'); hote.style.cssText = 'position:absolute;left:-10000px;top:0;width:794px';
     hote.appendChild(p); document.body.appendChild(hote);
-    const nb = paginer(p), hTotal = nb > 1 ? nb * HAUT_PAGE : 1123;
+    const nb = miseEnPage(p), hTotal = nb > 1 ? nb * HAUT_PAGE : 1123;
     hote.remove();
     const l = document.createElement('div'); l.className = 'loupe';
     l.innerHTML = `<div class="loupe-defile"><div class="loupe-support" style="width:${largeur}px;height:${hTotal * s}px"></div></div><div class="loupe-bas"><span class="loupe-nom">Aperçu du PDF${nb > 1 ? ` · ${nb} pages` : ''}</span><button type="button" class="btn" data-fermer>Fermer</button></div>`;
@@ -3149,7 +3221,7 @@ window.DOCU_AFFICHAGE = (function(){
     let e = null;
     const regler = () => { if (!e || window.innerWidth < 50) return; const k = Math.min(1, (window.innerWidth - 16) / 794); e.style.transform = `scale(${k})`; v.style.height = (e.offsetHeight * k + 16) + 'px'; };
     const montrer = () => {
-      if (docPdf){ e = document.createElement('div'); e.className = 'va-echelle'; e.appendChild(window.docuPagePropre()); v.replaceChildren(e); regler(); requestAnimationFrame(regler); }
+      if (docPdf){ e = document.createElement('div'); e.className = 'va-echelle'; const pg = window.docuPagePropre(); e.appendChild(pg); v.replaceChildren(e); try{ miseEnPage(pg); }catch(er){} regler(); requestAnimationFrame(regler); }
       else { e = null; v.style.height = ''; v.innerHTML = '<p class="va-vide">Ce document est introuvable. Il a peut-être été supprimé.</p>'; }
       window.scrollTo(0, 0);
     };
@@ -3233,6 +3305,10 @@ window.DOCU_AFFICHAGE = (function(){
     const p = document.getElementById('page'); if (!p) return;
     const z = document.createElement('div'); z.id = 'impression';
     let c; if (window.docuPagePropre) c = window.docuPagePropre(); else { c = p.cloneNode(true); c.removeAttribute('id'); }
+    // mise en page mesurée hors de l'écran, à taille réelle, puis la feuille part à l'impression
+    const h = document.createElement('div'); h.style.cssText = 'position:absolute;left:-10000px;top:0;width:794px'; h.appendChild(c); document.body.appendChild(h);
+    try{ if (window.docuMiseEnPage) window.docuMiseEnPage(c); }catch(e){}
+    h.remove();
     z.appendChild(c); document.body.appendChild(z);
   }
   function retirer(){ const z = document.getElementById('impression'); if (z) z.remove(); }
