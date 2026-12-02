@@ -174,7 +174,11 @@
   window.addEventListener('pagehide', compterTemps);
 
   // ---------- Actions ----------
-  const evenement = (nomEv, n) => ajouter({['ev.' + cle(nomEv)]: n || 1});
+  const evenement = (nomEv, n) => {
+    ajouter({['ev.' + cle(nomEv)]: n || 1});
+    // un document envoyé depuis Gmail compte aussi dans le classement des comptes
+    if (nomEv === 'envoi_gmail') classement('envoi_gmail');
+  };
   window.DocuStats = {evenement};
 
   // Une seule fois par visite et par clé

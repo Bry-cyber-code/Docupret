@@ -379,7 +379,7 @@
     <div id="sections"></div>
 
     <h2 class="grp-st">Classements des comptes</h2>
-    <section class="bloc-st"><h2>🏆 Ceux qui téléchargent le plus</h2><p class="sous">Documents téléchargés, depuis le 17 octobre 2026</p><div id="l-classement"></div></section>
+    <section class="bloc-st"><h2>🏆 Ceux qui téléchargent ou envoient le plus</h2><p class="sous">Documents téléchargés depuis le 17 octobre 2026, et envoyés par Gmail depuis le 2 décembre 2026</p><div id="l-classement"></div></section>
     <section class="bloc-st"><h2>⏱️ Ceux qui passent le plus de temps sur le site</h2><p class="sous">Temps passé connecté, page à l’écran, depuis le 20 octobre 2026</p><div id="l-cl-temps"></div></section>
     <section class="bloc-st"><h2>⚙️ Ceux qui utilisent le plus de fonctions</h2><p class="sous">Toutes fonctions confondues, depuis le 20 octobre 2026</p><div id="l-cl-fn"></div></section>
 
@@ -874,8 +874,8 @@
     chargerNouveautes();
     unClassement('l-classement', 'n', n, x => {
       const types = Object.entries(x.types || {}).sort((a, b) => b[1] - a[1]);
-      return [types.slice(0, 3).map(([k, v]) => `${n(v)} ${esc(nomDoc('pdf_' + k))}`).join(' · ') + (types.length > 3 ? ' · …' : ''), x.maj ? 'dernier le ' + esc(dateCourte(x.maj)) : ''].filter(Boolean).join(' — ');
-    }, 'Aucun téléchargement fait avec un compte pour l’instant.');
+      return [types.slice(0, 3).map(([k, v]) => `${n(v)} ${k === 'envoi_gmail' ? 'envoi' + (v > 1 ? 's' : '') + ' par Gmail' : esc(nomDoc('pdf_' + k))}`).join(' · ') + (types.length > 3 ? ' · …' : ''), x.maj ? 'dernier le ' + esc(dateCourte(x.maj)) : ''].filter(Boolean).join(' — ');
+    }, 'Aucun téléchargement ni envoi fait avec un compte pour l’instant.');
     unClassement('l-cl-temps', 't', duree, x => [x.n ? n(x.n) + ' document' + (x.n > 1 ? 's' : '') : '', x.vu ? 'vu le ' + esc(dateCourte(x.vu)) : ''].filter(Boolean).join(' · '),
       'Pas encore de données : le temps passé par les comptes est compté depuis le 20 octobre 2026.');
     unClassement('l-cl-fn', 'a', n, x => {
